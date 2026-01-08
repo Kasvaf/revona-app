@@ -1,0 +1,103 @@
+{
+  "colorScheme": "dark",
+  "fonts": [
+    {
+      "family": "Sohne",
+      "count": 3
+    },
+    {
+      "family": "ui-sans-serif",
+      "count": 3
+    },
+    {
+      "family": "system-ui",
+      "count": 3
+    },
+    {
+      "family": "sans-serif",
+      "count": 3
+    },
+    {
+      "family": "Apple Color Emoji",
+      "count": 3
+    },
+    {
+      "family": "Segoe UI Emoji",
+      "count": 3
+    },
+    {
+      "family": "Segoe UI Symbol",
+      "count": 3
+    },
+    {
+      "family": "Noto Color Emoji",
+      "count": 3
+    }
+  ],
+  "colors": {
+    "primary": "#FFFFFF",
+    "accent": "#FFFFFF",
+    "background": "#808080",
+    "textPrimary": "#808080",
+    "link": "#FFFFFF"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Sohne",
+      "heading": "Sohne"
+    },
+    "fontStacks": {
+      "body": [
+        "Sohne",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "heading": [
+        "Sohne",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "paragraph": [
+        "Sohne",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ]
+    },
+    "fontSizes": {
+      "h1": "16px",
+      "h2": "16px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 8,
+    "borderRadius": "8px"
+  },
+  "components": {},
+  "images": {
+    "logo": null,
+    "favicon": "https://revona.ai/apple-touch-icon.png",
+    "ogImage": null
+  },
+  "__framework_hints": [],
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}
