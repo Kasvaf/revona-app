@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Building2, Briefcase, CreditCard, FileCheck, ChevronRight, ChevronLeft, Check, AlertCircle } from "lucide-react";
-import { Link } from "wouter";
+import { User, Building2, Briefcase, CreditCard, FileCheck, ChevronRight, ChevronLeft, Check, AlertCircle, Loader2 } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Layout } from "@/components/layout/Layout";
+import { applications } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 const steps = [
   { id: 1, title: "Personal Info", icon: User },
@@ -42,6 +44,11 @@ interface FormData {
 
 export default function Application() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -69,6 +76,77 @@ export default function Application() {
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
+
+  const saveApplication = async () => {
+    try {
+      const userId = localStorage.getItem("userId") || "temp-user-id";
+      
+      const applicationData = {
+        userId,
+        status: "draft",
+        propertyType: formData.propertyType || null,
+        propertyValue: formData.propertyValue ? formData.propertyValue : null,
+        propertyLocation: formData.propertyLocation || null,
+        mortgageType: formData.mortgageType || null,
+        employmentType: formData.employmentType || null,
+        employer: formData.employer || null,
+        jobTitle: formData.jobTitle || null,
+        yearsEmployed: formData.yearsEmployed || null,
+        monthlyIncome: formData.monthlyIncome ? formData.monthlyIncome : null,
+        monthlyExpenses: formData.monthlyExpenses ? formData.monthlyExpenses : null,
+        existingLoans: formData.existingLoans ? formData.existingLoans : null,
+        creditScore: formData.creditScore || null,
+        loanAmount: null,
+        downPayment: null,
+        interestRate: null,
+        loanTerm: null,
+      };
+
+      if (applicationId) {
+        await applications.update(applicationId, applicationData);
+      } else {
+        const app = await applications.create(applicationData) as any;
+        setApplicationId(app.id);
+        toast({
+          title: "Application saved",
+          description: `Reference number: ${app.referenceNumber}`,
+        });
+      }
+    } catch (error: any) {
+      console.error("Failed to save application:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to save application",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!applicationId) {
+      await saveApplication();
+    }
+    
+    if (applicationId) {
+      setIsSubmitting(true);
+      try {
+        await applications.submit(applicationId);
+        toast({
+          title: "Application submitted!",
+          description: "We'll review your application and get back to you soon.",
+        });
+        navigate("/profile");
+      } catch (error: any) {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to submit application",
+          variant: "destructive",
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -607,7 +685,10 @@ export default function Application() {
 
             {currentStep < steps.length ? (
               <Button
-                onClick={nextStep}
+                onClick={async () => {
+                  await saveApplication();
+                  nextStep();
+                }}
                 className="bg-primary hover:bg-primary/90 gap-2"
                 data-testid="button-next"
               >
@@ -615,12 +696,24 @@ export default function Application() {
                 <ChevronRight className="w-4 h-4" />
               </Button>
             ) : (
-              <Link href="/signing">
-                <Button className="bg-primary hover:bg-primary/90 gap-2" data-testid="button-submit">
-                  Submit Application
-                  <Check className="w-4 h-4" />
-                </Button>
-              </Link>
+              <Button 
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="bg-primary hover:bg-primary/90 gap-2" 
+                data-testid="button-submit"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    Submit Application
+                    <Check className="w-4 h-4" />
+                  </>
+                )}
+              </Button>
             )}
           </motion.div>
         </div>
